@@ -1,0 +1,968 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloud Hospital Management System</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f1f5f9;
+    color:#1e293b;
+}
+
+/* LOGIN */
+#loginPage{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#0f766e,#2563eb);
+}
+
+.login-box{
+    width:350px;
+    background:white;
+    padding:35px;
+    border-radius:15px;
+    box-shadow:0 10px 30px rgba(0,0,0,.2);
+    text-align:center;
+}
+
+.login-box h1{
+    color:#0f766e;
+    margin-bottom:10px;
+}
+
+.login-box p{
+    margin-bottom:25px;
+    color:#64748b;
+}
+
+.login-box input{
+    width:100%;
+    padding:12px;
+    margin:8px 0;
+    border:1px solid #cbd5e1;
+    border-radius:8px;
+}
+
+.login-box button{
+    width:100%;
+    padding:12px;
+    margin-top:15px;
+    background:#0f766e;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+.login-box button:hover{
+    background:#115e59;
+}
+
+#error{
+    color:red;
+    margin-top:12px;
+}
+
+/* MAIN SYSTEM */
+#mainPage{
+    display:none;
+}
+
+header{
+    background:#0f766e;
+    color:white;
+    padding:18px 30px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+header h2{
+    font-size:22px;
+}
+
+.logout{
+    background:#dc2626;
+    color:white;
+    border:none;
+    padding:10px 18px;
+    border-radius:7px;
+    cursor:pointer;
+}
+
+.container{
+    display:flex;
+    min-height:calc(100vh - 65px);
+}
+
+.sidebar{
+    width:220px;
+    background:#1e293b;
+    padding-top:20px;
+}
+
+.sidebar button{
+    display:block;
+    width:100%;
+    padding:15px;
+    background:none;
+    border:none;
+    color:white;
+    text-align:left;
+    cursor:pointer;
+    font-size:15px;
+}
+
+.sidebar button:hover{
+    background:#334155;
+}
+
+.content{
+    flex:1;
+    padding:30px;
+}
+
+.section{
+    display:none;
+}
+
+.section.active{
+    display:block;
+}
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:20px;
+    margin-top:20px;
+}
+
+.card{
+    background:white;
+    padding:25px;
+    border-radius:12px;
+    box-shadow:0 3px 10px rgba(0,0,0,.08);
+}
+
+.card h3{
+    color:#64748b;
+    font-size:15px;
+}
+
+.card p{
+    font-size:30px;
+    font-weight:bold;
+    color:#0f766e;
+    margin-top:10px;
+}
+
+.form-box{
+    background:white;
+    padding:25px;
+    border-radius:12px;
+    margin-top:20px;
+}
+
+.form-box input,
+.form-box select{
+    padding:11px;
+    margin:5px;
+    border:1px solid #cbd5e1;
+    border-radius:7px;
+}
+
+.add-btn{
+    padding:11px 20px;
+    background:#2563eb;
+    color:white;
+    border:none;
+    border-radius:7px;
+    cursor:pointer;
+}
+
+table{
+    width:100%;
+    margin-top:20px;
+    border-collapse:collapse;
+    background:white;
+}
+
+th,td{
+    padding:13px;
+    border-bottom:1px solid #e2e8f0;
+    text-align:left;
+}
+
+th{
+    background:#e2e8f0;
+}
+
+.delete-btn{
+    background:#dc2626;
+    color:white;
+    border:none;
+    padding:7px 12px;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+@media(max-width:800px){
+    .cards{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .sidebar{
+        width:170px;
+    }
+}
+
+@media(max-width:600px){
+    .container{
+        flex-direction:column;
+    }
+
+    .sidebar{
+        width:100%;
+    }
+
+    .cards{
+        grid-template-columns:1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage">
+
+    <div class="login-box">
+
+        <h1>🏥 Hospital</h1>
+        <p>Hospital Management System</p>
+
+        <input type="text" id="username" placeholder="Username">
+
+        <input type="password" id="password" placeholder="Password">
+
+        <button onclick="login()">Login</button>
+
+        <div id="error"></div>
+
+        <small>Demo: admin / 1234</small>
+
+    </div>
+
+</div>
+
+
+<!-- MAIN PAGE -->
+<div id="mainPage">
+
+<header>
+    <h2>🏥 Cloud Hospital Management System</h2>
+    <button class="logout" onclick="logout()">Logout</button>
+</header>
+
+<div class="container">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+
+    <button onclick="showSection('dashboard')">
+        🏠 Dashboard
+    </button>
+
+    <button onclick="showSection('patients')">
+        👤 Patients
+    </button>
+
+    <button onclick="showSection('doctors')">
+        👨‍⚕️ Doctors
+    </button>
+
+    <button onclick="showSection('appointments')">
+        📅 Appointments
+    </button>
+
+    <button onclick="showSection('records')">
+        💊 Medical Records
+    </button>
+
+</div>
+
+
+<!-- CONTENT -->
+<div class="content">
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="section active">
+
+<h1>Dashboard</h1>
+
+<div class="cards">
+
+<div class="card">
+<h3>Total Patients</h3>
+<p id="patientCount">0</p>
+</div>
+
+<div class="card">
+<h3>Total Doctors</h3>
+<p id="doctorCount">0</p>
+</div>
+
+<div class="card">
+<h3>Appointments</h3>
+<p id="appointmentCount">0</p>
+</div>
+
+<div class="card">
+<h3>Medical Records</h3>
+<p id="recordCount">0</p>
+</div>
+
+</div>
+
+</div>
+
+
+<!-- PATIENTS -->
+<div id="patients" class="section">
+
+<h1>Patient Management</h1>
+
+<div class="form-box">
+
+<input type="text" id="patientName" placeholder="Patient Name">
+
+<input type="number" id="patientAge" placeholder="Age">
+
+<select id="patientGender">
+<option value="">Gender</option>
+<option>Male</option>
+<option>Female</option>
+</select>
+
+<input type="text" id="patientDisease" placeholder="Disease">
+
+<button class="add-btn" onclick="addPatient()">Add Patient</button>
+
+</div>
+
+<table>
+
+<thead>
+<tr>
+<th>Name</th>
+<th>Age</th>
+<th>Gender</th>
+<th>Disease</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="patientTable"></tbody>
+
+</table>
+
+</div>
+
+
+<!-- DOCTORS -->
+<div id="doctors" class="section">
+
+<h1>Doctor Management</h1>
+
+<div class="form-box">
+
+<input type="text" id="doctorName" placeholder="Doctor Name">
+
+<input type="text" id="doctorSpecialization"
+placeholder="Specialization">
+
+<input type="text" id="doctorPhone"
+placeholder="Phone Number">
+
+<button class="add-btn" onclick="addDoctor()">Add Doctor</button>
+
+</div>
+
+<table>
+
+<thead>
+<tr>
+<th>Name</th>
+<th>Specialization</th>
+<th>Phone</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="doctorTable"></tbody>
+
+</table>
+
+</div>
+
+
+<!-- APPOINTMENTS -->
+<div id="appointments" class="section">
+
+<h1>Appointment Management</h1>
+
+<div class="form-box">
+
+<input type="text" id="appointmentPatient"
+placeholder="Patient Name">
+
+<input type="text" id="appointmentDoctor"
+placeholder="Doctor Name">
+
+<input type="date" id="appointmentDate">
+
+<button class="add-btn"
+onclick="addAppointment()">
+Add Appointment
+</button>
+
+</div>
+
+<table>
+
+<thead>
+<tr>
+<th>Patient</th>
+<th>Doctor</th>
+<th>Date</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="appointmentTable"></tbody>
+
+</table>
+
+</div>
+
+
+<!-- MEDICAL RECORDS -->
+<div id="records" class="section">
+
+<h1>Medical Records</h1>
+
+<div class="form-box">
+
+<input type="text" id="recordPatient"
+placeholder="Patient Name">
+
+<input type="text" id="recordDisease"
+placeholder="Diagnosis">
+
+<input type="text" id="recordMedicine"
+placeholder="Medicine">
+
+<button class="add-btn" onclick="addRecord()">
+Add Record
+</button>
+
+</div>
+
+<table>
+
+<thead>
+<tr>
+<th>Patient</th>
+<th>Diagnosis</th>
+<th>Medicine</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="recordTable"></tbody>
+
+</table>
+
+</div>
+
+</div>
+</div>
+</div>
+
+
+<script>
+
+/* LOGIN */
+
+function login(){
+
+    let username =
+    document.getElementById("username").value;
+
+    let password =
+    document.getElementById("password").value;
+
+    if(username === "admin" && password === "1234"){
+
+        localStorage.setItem("loggedIn","true");
+
+        document.getElementById("loginPage").style.display="none";
+
+        document.getElementById("mainPage").style.display="block";
+
+        loadData();
+
+    }else{
+
+        document.getElementById("error").innerText =
+        "Invalid username or password";
+
+    }
+
+}
+
+
+/* LOGOUT */
+
+function logout(){
+
+    localStorage.removeItem("loggedIn");
+
+    document.getElementById("mainPage").style.display="none";
+
+    document.getElementById("loginPage").style.display="flex";
+
+}
+
+
+/* CHECK LOGIN */
+
+if(localStorage.getItem("loggedIn") === "true"){
+
+    document.getElementById("loginPage").style.display="none";
+
+    document.getElementById("mainPage").style.display="block";
+
+}
+
+
+/* NAVIGATION */
+
+function showSection(id){
+
+    let sections =
+    document.querySelectorAll(".section");
+
+    sections.forEach(function(section){
+
+        section.classList.remove("active");
+
+    });
+
+    document.getElementById(id).classList.add("active");
+
+}
+
+
+/* PATIENT DATA */
+
+let patients =
+JSON.parse(localStorage.getItem("patients")) || [];
+
+function addPatient(){
+
+    let name =
+    document.getElementById("patientName").value;
+
+    let age =
+    document.getElementById("patientAge").value;
+
+    let gender =
+    document.getElementById("patientGender").value;
+
+    let disease =
+    document.getElementById("patientDisease").value;
+
+    if(name === "" || age === "" ||
+       gender === "" || disease === ""){
+
+        alert("Please fill all patient details");
+
+        return;
+
+    }
+
+    patients.push({
+        name:name,
+        age:age,
+        gender:gender,
+        disease:disease
+    });
+
+    localStorage.setItem(
+        "patients",
+        JSON.stringify(patients)
+    );
+
+    document.getElementById("patientName").value="";
+    document.getElementById("patientAge").value="";
+    document.getElementById("patientGender").value="";
+    document.getElementById("patientDisease").value="";
+
+    displayPatients();
+
+}
+
+
+/* DISPLAY PATIENTS */
+
+function displayPatients(){
+
+    let table =
+    document.getElementById("patientTable");
+
+    table.innerHTML="";
+
+    patients.forEach(function(patient,index){
+
+        table.innerHTML += `
+        <tr>
+        <td>${patient.name}</td>
+        <td>${patient.age}</td>
+        <td>${patient.gender}</td>
+        <td>${patient.disease}</td>
+        <td>
+        <button class="delete-btn"
+        onclick="deletePatient(${index})">
+        Delete
+        </button>
+        </td>
+        </tr>`;
+
+    });
+
+    document.getElementById("patientCount").innerText =
+    patients.length;
+
+}
+
+
+function deletePatient(index){
+
+    patients.splice(index,1);
+
+    localStorage.setItem(
+        "patients",
+        JSON.stringify(patients)
+    );
+
+    displayPatients();
+
+}
+
+
+/* DOCTOR DATA */
+
+let doctors =
+JSON.parse(localStorage.getItem("doctors")) || [];
+
+function addDoctor(){
+
+    let name =
+    document.getElementById("doctorName").value;
+
+    let specialization =
+    document.getElementById("doctorSpecialization").value;
+
+    let phone =
+    document.getElementById("doctorPhone").value;
+
+    if(name === "" ||
+       specialization === "" ||
+       phone === ""){
+
+        alert("Please fill all doctor details");
+
+        return;
+
+    }
+
+    doctors.push({
+        name:name,
+        specialization:specialization,
+        phone:phone
+    });
+
+    localStorage.setItem(
+        "doctors",
+        JSON.stringify(doctors)
+    );
+
+    document.getElementById("doctorName").value="";
+    document.getElementById("doctorSpecialization").value="";
+    document.getElementById("doctorPhone").value="";
+
+    displayDoctors();
+
+}
+
+
+function displayDoctors(){
+
+    let table =
+    document.getElementById("doctorTable");
+
+    table.innerHTML="";
+
+    doctors.forEach(function(doctor,index){
+
+        table.innerHTML += `
+        <tr>
+        <td>${doctor.name}</td>
+        <td>${doctor.specialization}</td>
+        <td>${doctor.phone}</td>
+        <td>
+        <button class="delete-btn"
+        onclick="deleteDoctor(${index})">
+        Delete
+        </button>
+        </td>
+        </tr>`;
+
+    });
+
+    document.getElementById("doctorCount").innerText =
+    doctors.length;
+
+}
+
+
+function deleteDoctor(index){
+
+    doctors.splice(index,1);
+
+    localStorage.setItem(
+        "doctors",
+        JSON.stringify(doctors)
+    );
+
+    displayDoctors();
+
+}
+
+
+/* APPOINTMENTS */
+
+let appointments =
+JSON.parse(localStorage.getItem("appointments")) || [];
+
+function addAppointment(){
+
+    let patient =
+    document.getElementById("appointmentPatient").value;
+
+    let doctor =
+    document.getElementById("appointmentDoctor").value;
+
+    let date =
+    document.getElementById("appointmentDate").value;
+
+    if(patient === "" ||
+       doctor === "" ||
+       date === ""){
+
+        alert("Please fill appointment details");
+
+        return;
+
+    }
+
+    appointments.push({
+        patient:patient,
+        doctor:doctor,
+        date:date
+    });
+
+    localStorage.setItem(
+        "appointments",
+        JSON.stringify(appointments)
+    );
+
+    document.getElementById("appointmentPatient").value="";
+    document.getElementById("appointmentDoctor").value="";
+    document.getElementById("appointmentDate").value="";
+
+    displayAppointments();
+
+}
+
+
+function displayAppointments(){
+
+    let table =
+    document.getElementById("appointmentTable");
+
+    table.innerHTML="";
+
+    appointments.forEach(function(a,index){
+
+        table.innerHTML += `
+        <tr>
+        <td>${a.patient}</td>
+        <td>${a.doctor}</td>
+        <td>${a.date}</td>
+        <td>
+        <button class="delete-btn"
+        onclick="deleteAppointment(${index})">
+        Delete
+        </button>
+        </td>
+        </tr>`;
+
+    });
+
+    document.getElementById("appointmentCount").innerText =
+    appointments.length;
+
+}
+
+
+function deleteAppointment(index){
+
+    appointments.splice(index,1);
+
+    localStorage.setItem(
+        "appointments",
+        JSON.stringify(appointments)
+    );
+
+    displayAppointments();
+
+}
+
+
+/* MEDICAL RECORDS */
+
+let records =
+JSON.parse(localStorage.getItem("records")) || [];
+
+function addRecord(){
+
+    let patient =
+    document.getElementById("recordPatient").value;
+
+    let disease =
+    document.getElementById("recordDisease").value;
+
+    let medicine =
+    document.getElementById("recordMedicine").value;
+
+    if(patient === "" ||
+       disease === "" ||
+       medicine === ""){
+
+        alert("Please fill medical record details");
+
+        return;
+
+    }
+
+    records.push({
+        patient:patient,
+        disease:disease,
+        medicine:medicine
+    });
+
+    localStorage.setItem(
+        "records",
+        JSON.stringify(records)
+    );
+
+    document.getElementById("recordPatient").value="";
+    document.getElementById("recordDisease").value="";
+    document.getElementById("recordMedicine").value="";
+
+    displayRecords();
+
+}
+
+
+function displayRecords(){
+
+    let table =
+    document.getElementById("recordTable");
+
+    table.innerHTML="";
+
+    records.forEach(function(record,index){
+
+        table.innerHTML += `
+        <tr>
+        <td>${record.patient}</td>
+        <td>${record.disease}</td>
+        <td>${record.medicine}</td>
+        <td>
+        <button class="delete-btn"
+        onclick="deleteRecord(${index})">
+        Delete
+        </button>
+        </td>
+        </tr>`;
+
+    });
+
+    document.getElementById("recordCount").innerText =
+    records.length;
+
+}
+
+
+function deleteRecord(index){
+
+    records.splice(index,1);
+
+    localStorage.setItem(
+        "records",
+        JSON.stringify(records)
+    );
+
+    displayRecords();
+
+}
+
+
+/* LOAD ALL DATA */
+
+function loadData(){
+
+    displayPatients();
+
+    displayDoctors();
+
+    displayAppointments();
+
+    displayRecords();
+
+}
+
+loadData();
+
+</script>
+
+</body>
+</html>
+```
